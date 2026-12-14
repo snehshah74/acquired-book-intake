@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acquired book intake</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#14181D;--card:#1C2128;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--late:#F0A63A;--hot:#EF6A5B;--ok:#6FB59A;--bar:#3A4550;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--late);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.4 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:46ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--late)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.tag{display:inline-block;font:700 11px/1 var(--mono);padding:3px 5px 2px;border-radius:3px;border:1px solid var(--ink3);color:var(--ink2);margin-right:6px;vertical-align:1px}.tag.stat{border-color:var(--hot);color:var(--hot)}.tag.urgent{border-color:var(--late);color:var(--late)}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:8px 6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right;font:400 13.5px var(--mono);font-variant-numeric:tabular-nums}.tt th.n{text-align:right;font-family:var(--ui)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--late);color:#1A1204;border-color:var(--late);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=number]{height:38px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--late);border-radius:50%}
+.lede{max-width:72ch}
+textarea{width:100%;height:120px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}#notes{font-family:var(--ui);font-size:14px}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.gate{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gate .call{font:700 22px/1 var(--mono);padding:8px 12px;border-radius:8px;border:2px solid var(--hot);color:var(--hot)}.gate .call.go{border-color:var(--ok);color:var(--ok)}.gate p{margin:0;flex:1 1 320px}
+.st{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}.st.b{border-color:var(--hot);color:var(--hot)}.st.w{border-color:var(--late);color:var(--late)}
+.tt td{vertical-align:top}.tt td.why{color:var(--ink2);font-size:13.5px}.tt td .fix{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.ql{margin:0;padding-left:20px}.ql li{margin:4px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+.bar{height:6px;background:var(--bar);border-radius:3px;margin-top:4px}.bar i{display:block;height:6px;border-radius:3px;background:var(--late)}.tt tr.tot td{border-top:1px solid var(--ink3);font-weight:700}.tt td.neg{color:var(--ink2)}.trap{color:var(--late);font-size:12.5px;display:block}.hook{margin:10px 0 0;font-size:15px}.hook b{color:var(--late)}.wd{border-top:1px solid var(--line);padding:10px 0}.wd:first-of-type{border-top:0}.wd h3{margin:0;font-size:15.5px}.wd ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}details.conn{margin-top:10px;font-size:14px;color:var(--ink2)}details.conn .row2{margin-top:6px}
+</style><body><div class="page">
+<div class="top"><h1 class="title">Acquired book intake<small class="lede">For an agency that buys agencies. Drop in the seller's production report, your own book and the deal notes. Code maps every carrier spelling and line to your standard model, rebuilds the last twelve months of premium and checks it against the deal; the agent reads the notes and settles the spellings code cannot. You get the load call, what stops it, the renewals that need a plan, and the first watchdogs.</small></h1><div class="nums" id="nums"></div></div>
+<div class="card gate" id="gate"></div>
+<div class="cols"><div>
+ <div class="card"><h2>Premium against the deal</h2><p class="s">From the simple total of the premium column to the written premium that is really coming over, one step at a time.</p><div class="scroll"><table class="tt" id="bridge"></table></div><p class="hook" id="hook"></p></div>
+ <div class="card"><h2>Carrier spellings to markets</h2><p class="s">Every writing company in the report, the market it rolls up to, and how it was matched. Unmatched names come first.</p><div class="scroll"><table class="tt" id="car"></table></div></div>
+ <div class="card"><h2>Renewals that need a plan</h2><p class="s" id="rens"></p><div class="scroll"><table class="tt" id="ren"></table></div></div>
+ <div class="card"><h2>First watchdogs</h2><p class="s">Alerts the notes ask for, already run on this book, so you can see what each would flag today.</p><div id="wds"></div></div>
+ <div class="card"><h2>Lines to the product tree</h2><p class="s">Each line value in the report and the product it maps to.</p><div class="scroll"><table class="tt" id="lin"></table></div></div>
+ </div><div>
+ <div class="card"><h2>Inputs</h2><p class="s">Any AMS export with a header row works; headers are matched to the standard report. Your book needs client_name, fein, policy_number and carrier.</p>
+  <label class="lbl" for="report">Seller's production report CSV</label><textarea id="report" spellcheck="false"></textarea>
+  <label class="lbl" for="book">Your book CSV</label><textarea id="book" spellcheck="false"></textarea>
+  <label class="lbl" for="notes">Deal and kickoff notes, one per line</label><textarea id="notes"></textarea>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Run the intake</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="steps"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Questions for the seller</h2><p class="s">From the checks and the agent's reading of the notes.</p><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>Clients</h2><p class="s">Matched by FEIN and policy number before anything loads.</p><ul class="ql" id="cli"></ul></div>
+ <div class="card"><h2>What the notes changed</h2><p class="s">Carve-outs, appointments and readings, each tied to the note line that says so.</p><ul class="ql" id="nts"></ul></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A market, product, amount or note line the inputs do not support is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ <div class="card"><h2>Downloads</h2><p class="s">The book on your standard model, with the scope of every row, and the mapping table.</p><div class="row2"><button class="btn" id="dlclean">Cleaned book CSV</button><button class="btn" id="dlmap">Mapping CSV</button></div></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+/*BUNDLE*/
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),M=D.money;
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null;
+const inputs=()=>({report:$('report').value,book:$('book').value,notes:$('notes').value});
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the notes'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const st=(t,k)=>'<span class="st '+(k||'')+'">'+esc(t)+'</span>';
+const sm=x=>'<span class="m">'+x+'</span>';
+function paint(r,mode){R=r;const c=r.counts,d=r.deal;
+ $('nums').innerHTML=[[M(r.t12),'in-scope premium, last 12 months',''],[d?(d.variance_pct>0?'+':'')+d.variance_pct+'%':'n/a','against the deal',d&&Math.abs(d.variance_pct)>5?'r':''],[c.spellings+' \u2192 '+c.markets,'carrier spellings to markets',c.unmapped_carriers?'r':''],[r.renewal_totals.new_market,'renewals, market new to you',r.renewal_totals.new_market?'r':'']].map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ $('gate').innerHTML='<span class="call '+(r.gate.call==='HOLD'?'':'go')+'">'+r.gate.call+'</span><p>'+esc(r.summary)+(r.gate.blockers.length?'<span class="fix" style="display:block;margin-top:6px">'+r.gate.blockers.map(b=>'<b>'+esc(b.type)+':</b> '+esc(b.text)+' '+sm(esc(b.fix))).join('<br>')+'</span>':'')+(r.agent_summary?' '+sm('Agent: '+esc(r.agent_summary)):'')+'</p>';
+ $('bridge').innerHTML='<thead><tr><th>Step</th><th class="n">Rows</th><th class="n">Premium</th></tr></thead><tbody>'+r.bridge.map(b=>'<tr class="'+(b.total?'tot':'')+'"><td>'+esc(b.label)+'</td><td class="n">'+b.rows+'</td><td class="n '+(b.amount<0?'neg':'')+'">'+M(b.amount)+'</td></tr>').join('')+(d?'<tr><td>Deal notes '+sm('line '+d.line)+'</td><td></td><td class="n">'+M(d.amount)+'</td></tr><tr class="tot"><td>Difference</td><td></td><td class="n">'+M(d.gap)+' ('+(d.variance_pct>0?'+':'')+d.variance_pct+'%)</td></tr>':'')+'</tbody>';
+ $('hook').innerHTML=d?'The simple total is '+M(r.naive)+', '+(d.naive_vs_deal_pct>0?d.naive_vs_deal_pct+'% above':Math.abs(d.naive_vs_deal_pct)+'% below')+' the deal. Checked, the book is <b>'+(d.variance_pct<0?Math.abs(d.variance_pct)+'% short':d.variance_pct+'% over')+'</b>.'+(r.unmapped_premium?' '+M(r.unmapped_premium)+' of it is on a carrier or line not mapped yet.':''):'No deal figure in the notes to check against.';
+ $('car').innerHTML='<thead><tr><th>Writing company</th><th>Market</th><th>How</th><th class="n">In scope</th></tr></thead><tbody>'+r.carriers.map(x=>'<tr><td>'+esc(x.raw)+sm(x.rows+' rows')+(x.trap?'<span class="trap">'+esc(x.trap)+'</span>':'')+'</td><td>'+(x.market?esc(x.market_name)+(x.new_market&&x.premium?' '+st('new to you','w'):''):st('not mapped','b')+(x.candidates.length?'<span class="fix">closest: '+esc(x.candidates.slice(0,2).join(', '))+'</span>':''))+'</td><td class="why">'+esc(x.from)+'</td><td class="n">'+M(x.premium)+'</td></tr>').join('')+'</tbody>';
+ const rt=r.renewal_totals;$('rens').textContent='Policies coming over that expire within '+rt.horizon+' days of '+r.as_of+': '+rt.count+', of which '+rt.new_market+' ('+M(rt.new_market_premium)+') sit with a market you have no policies or appointment with.';
+ $('ren').innerHTML='<thead><tr><th>Client and policy</th><th>Carrier</th><th class="n">Expires</th><th class="n">Premium</th></tr></thead><tbody>'+r.renewals.slice(0,14).map(x=>'<tr><td>'+esc(x.client)+sm(esc(x.policy))+'</td><td>'+esc(x.carrier)+(x.new_market?' '+st('new','w'):'')+'</td><td class="n">'+x.expires+sm(x.days+'d')+'</td><td class="n">'+M(x.premium)+'</td></tr>').join('')+'</tbody>';
+ $('wds').innerHTML=r.watchdogs.length?r.watchdogs.map(w=>'<div class="wd"><h3>'+esc(w.label)+' '+sm('line '+w.line)+'</h3><p class="s" style="margin:2px 0 0">Flags '+w.fires+' polic'+(w.fires===1?'y':'ies')+' today, '+M(w.premium)+' of premium.</p><ul>'+w.hits.slice(0,4).map(h=>'<li>'+esc(h.client)+': '+esc(h.detail)+'</li>').join('')+'</ul></div>').join(''):'<p class="s">No watchdogs read from the notes.</p>';
+ $('lin').innerHTML='<thead><tr><th>Line value</th><th>Product</th><th>How</th><th class="n">In scope</th></tr></thead><tbody>'+r.lines.map(x=>'<tr><td>'+esc(x.raw)+sm(x.rows+' rows')+'</td><td>'+(x.product?esc(x.label)+sm(esc(x.group)):st('not mapped','b'))+'</td><td class="why">'+esc(x.from)+'</td><td class="n">'+M(x.premium)+'</td></tr>').join('')+'</tbody>';
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+(q.line?sm('line '+q.line):'')+'</li>').join('')||'<li>No questions.</li>';
+ const cl=r.clients;$('cli').innerHTML=cl.duplicates.map(x=>'<li>Merge '+esc(x.names.join(' / '))+sm('FEIN '+x.fein+', '+esc(x.ids.join(' and ')))+'</li>').concat(cl.overlap.length?['<li>'+cl.overlap.length+' policies are already in your AMS ('+M(cl.overlap.reduce((a,x)=>a+x.premium,0))+'), so they are not new premium: '+esc(cl.overlap.slice(0,3).map(x=>x.client).join(', '))+(cl.overlap.length>3?' and more':'')+'</li>']:[]).concat(cl.shared.length?['<li>'+cl.shared.length+' clients are already yours on other policies. Agree who owns each relationship before producers call.</li>']:[]).join('')||'<li>No duplicates or overlaps.</li>';
+ $('nts').innerHTML=r.carve_outs.map(x=>'<li>Carved out: '+esc(x.kind)+' '+esc(x.value)+sm('line '+x.line)+'</li>').concat(r.appointed.map(a=>'<li>Appointed with '+esc(a.market)+', so its renewals are not flagged as new'+sm('line '+a.line)+'</li>'),r.assumptions.map(a=>'<li>Assumed: '+esc(a)+'</li>'),r.unused_lines.map(l=>'<li>Not used: '+esc(l.text)+sm('line '+l.line)+'</li>')).join('')||'<li>Nothing read from the notes.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+sm(esc(x.why))+'</li>').join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dlclean').onclick=()=>save('acquired-book-standard.csv',D.cleanCSV(R),'text/csv');$('dlmap').onclick=()=>save('carrier-and-line-mapping.csv',D.mappingCSV(R),'text/csv');
+$('cpq').onclick=e=>navigator.clipboard.writeText(R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy questions',1200)});
+$('reset').onclick=()=>{$('report').value=S.REPORT;$('book').value=S.BOOK;$('notes').value=S.NOTES;msg('');$('steps').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Run the intake';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('steps').innerHTML='<li>The agent is reading the report, your book and the notes</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('steps').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('steps').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('steps').innerHTML=''}finally{b.disabled=false}};
+$('report').value=S.REPORT;$('book').value=S.BOOK;$('notes').value=S.NOTES;paint(local());ping();
+</script></div></body></html>

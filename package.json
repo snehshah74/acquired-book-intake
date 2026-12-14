@@ -1,0 +1,3 @@
+{ "name": "acquired-book-intake", "version": "1.0.0", "private": true, "description": "Acquired agency book intake: map a seller's AMS export onto your standard model and check it against the deal",
+  "scripts": { "build": "node build-pages.js", "test": "node test/run.js && node test/agent.js", "start": "node build-pages.js && node server.js", "deploy": "node build-pages.js && npx wrangler deploy" },
+  "engines": { "node": ">=18" } }

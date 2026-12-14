@@ -1,0 +1,610 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acquired book intake</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#14181D;--card:#1C2128;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--late:#F0A63A;--hot:#EF6A5B;--ok:#6FB59A;--bar:#3A4550;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--late);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.4 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:46ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--late)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.tag{display:inline-block;font:700 11px/1 var(--mono);padding:3px 5px 2px;border-radius:3px;border:1px solid var(--ink3);color:var(--ink2);margin-right:6px;vertical-align:1px}.tag.stat{border-color:var(--hot);color:var(--hot)}.tag.urgent{border-color:var(--late);color:var(--late)}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:8px 6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right;font:400 13.5px var(--mono);font-variant-numeric:tabular-nums}.tt th.n{text-align:right;font-family:var(--ui)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--late);color:#1A1204;border-color:var(--late);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=number]{height:38px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--late);border-radius:50%}
+.lede{max-width:72ch}
+textarea{width:100%;height:120px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}#notes{font-family:var(--ui);font-size:14px}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.gate{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gate .call{font:700 22px/1 var(--mono);padding:8px 12px;border-radius:8px;border:2px solid var(--hot);color:var(--hot)}.gate .call.go{border-color:var(--ok);color:var(--ok)}.gate p{margin:0;flex:1 1 320px}
+.st{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}.st.b{border-color:var(--hot);color:var(--hot)}.st.w{border-color:var(--late);color:var(--late)}
+.tt td{vertical-align:top}.tt td.why{color:var(--ink2);font-size:13.5px}.tt td .fix{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.ql{margin:0;padding-left:20px}.ql li{margin:4px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+.bar{height:6px;background:var(--bar);border-radius:3px;margin-top:4px}.bar i{display:block;height:6px;border-radius:3px;background:var(--late)}.tt tr.tot td{border-top:1px solid var(--ink3);font-weight:700}.tt td.neg{color:var(--ink2)}.trap{color:var(--late);font-size:12.5px;display:block}.hook{margin:10px 0 0;font-size:15px}.hook b{color:var(--late)}.wd{border-top:1px solid var(--line);padding:10px 0}.wd:first-of-type{border-top:0}.wd h3{margin:0;font-size:15.5px}.wd ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}details.conn{margin-top:10px;font-size:14px;color:var(--ink2)}details.conn .row2{margin-top:6px}
+</style><body><div class="page">
+<div class="top"><h1 class="title">Acquired book intake<small class="lede">For an agency that buys agencies. Drop in the seller's production report, your own book and the deal notes. Code maps every carrier spelling and line to your standard model, rebuilds the last twelve months of premium and checks it against the deal; the agent reads the notes and settles the spellings code cannot. You get the load call, what stops it, the renewals that need a plan, and the first watchdogs.</small></h1><div class="nums" id="nums"></div></div>
+<div class="card gate" id="gate"></div>
+<div class="cols"><div>
+ <div class="card"><h2>Premium against the deal</h2><p class="s">From the simple total of the premium column to the written premium that is really coming over, one step at a time.</p><div class="scroll"><table class="tt" id="bridge"></table></div><p class="hook" id="hook"></p></div>
+ <div class="card"><h2>Carrier spellings to markets</h2><p class="s">Every writing company in the report, the market it rolls up to, and how it was matched. Unmatched names come first.</p><div class="scroll"><table class="tt" id="car"></table></div></div>
+ <div class="card"><h2>Renewals that need a plan</h2><p class="s" id="rens"></p><div class="scroll"><table class="tt" id="ren"></table></div></div>
+ <div class="card"><h2>First watchdogs</h2><p class="s">Alerts the notes ask for, already run on this book, so you can see what each would flag today.</p><div id="wds"></div></div>
+ <div class="card"><h2>Lines to the product tree</h2><p class="s">Each line value in the report and the product it maps to.</p><div class="scroll"><table class="tt" id="lin"></table></div></div>
+ </div><div>
+ <div class="card"><h2>Inputs</h2><p class="s">Any AMS export with a header row works; headers are matched to the standard report. Your book needs client_name, fein, policy_number and carrier.</p>
+  <label class="lbl" for="report">Seller's production report CSV</label><textarea id="report" spellcheck="false"></textarea>
+  <label class="lbl" for="book">Your book CSV</label><textarea id="book" spellcheck="false"></textarea>
+  <label class="lbl" for="notes">Deal and kickoff notes, one per line</label><textarea id="notes"></textarea>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Run the intake</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="steps"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Questions for the seller</h2><p class="s">From the checks and the agent's reading of the notes.</p><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>Clients</h2><p class="s">Matched by FEIN and policy number before anything loads.</p><ul class="ql" id="cli"></ul></div>
+ <div class="card"><h2>What the notes changed</h2><p class="s">Carve-outs, appointments and readings, each tied to the note line that says so.</p><ul class="ql" id="nts"></ul></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A market, product, amount or note line the inputs do not support is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ <div class="card"><h2>Downloads</h2><p class="s">The book on your standard model, with the scope of every row, and the mapping table.</p><div class="row2"><button class="btn" id="dlclean">Cleaned book CSV</button><button class="btn" id="dlmap">Mapping CSV</button></div></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+const CATALOG=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// The acquirer's standard model: markets (carrier groups) with the legal entity names they write under, and a product tree.
+// Entity-to-group links follow public carrier information but are illustrative: check them before a real migration.
+
+const ABBR = { INS: 'INSURANCE', INSUR: 'INSURANCE', CO: 'COMPANY', COS: 'COMPANIES', AMER: 'AMERICA', CAS: 'CASUALTY', SUR: 'SURETY', MUT: 'MUTUAL',
+  NATL: 'NATIONAL', NAT: 'NATIONAL', PROP: 'PROPERTY', INDEM: 'INDEMNITY', UNDERWR: 'UNDERWRITERS', UNDRWRTRS: 'UNDERWRITERS', CINN: 'CINCINNATI', PHILA: 'PHILADELPHIA',
+  IL: 'ILLINOIS', MA: 'MASSACHUSETTS', MASS: 'MASSACHUSETTS', GRP: 'GROUP', ASSUR: 'ASSURANCE', LIAB: 'LIABILITY', CORP: 'CORPORATION', '&': 'AND' };
+const STOP = new Set(['OF', 'THE', 'AND', 'INSURANCE', 'COMPANY', 'COMPANIES', 'INC', 'GROUP', 'CORPORATION', 'LLC', 'A', 'AN']);
+
+function norm(s) {
+  return String(s || '').toUpperCase().replace(/&/g, ' & ').replace(/[^A-Z0-9& ]+/g, ' ').split(/\s+/).filter(Boolean).map(w => ABBR[w] || w).join(' ');
+}
+const sig = s => new Set(norm(s).split(' ').filter(w => !STOP.has(w)));
+
+const MARKETS = [
+  { id: 'travelers', name: 'Travelers', aliases: ['Travelers', 'Travelers Casualty and Surety Company of America', 'Travelers Indemnity Company', 'Travelers Property Casualty Company of America', 'Charter Oak Fire Insurance Company', 'Phoenix Insurance Company'] },
+  { id: 'hartford', name: 'The Hartford', aliases: ['The Hartford', 'Hartford Fire Insurance Company', 'Hartford Underwriters Insurance Company', 'Hartford Casualty Insurance Company', 'Sentinel Insurance Company', 'Twin City Fire Insurance Company'] },
+  { id: 'chubb', name: 'Chubb', aliases: ['Chubb', 'Federal Insurance Company', 'Great Northern Insurance Company', 'Vigilant Insurance Company', 'ACE American Insurance Company'] },
+  { id: 'zurich', name: 'Zurich', aliases: ['Zurich', 'Zurich American Insurance Company', 'American Guarantee and Liability Insurance Company'] },
+  { id: 'liberty', name: 'Liberty Mutual', aliases: ['Liberty Mutual', 'Liberty Mutual Fire Insurance Company', 'Ohio Security Insurance Company', 'West American Insurance Company'] },
+  { id: 'cna', name: 'CNA', aliases: ['CNA', 'Continental Casualty Company', 'Valley Forge Insurance Company', 'Transportation Insurance Company', 'Continental Insurance Company'],
+    traps: { 'National Fire Insurance Company of Hartford': 'A CNA company, despite the name. Fuzzy matching puts it under The Hartford.' } },
+  { id: 'hanover', name: 'The Hanover', aliases: ['Hanover', 'The Hanover', 'Hanover Insurance Company', 'Massachusetts Bay Insurance Company', 'Citizens Insurance Company of America'] },
+  { id: 'cincinnati', name: 'Cincinnati Insurance', aliases: ['Cincinnati Insurance Company', 'Cincinnati Casualty Company'] },
+  { id: 'phly', name: 'Philadelphia Insurance', aliases: ['Philadelphia Indemnity Insurance Company', 'Philadelphia Insurance Companies'] },
+  { id: 'employers', name: 'EMPLOYERS', aliases: ['Employers Preferred Insurance Company', 'Employers Compensation Insurance Company'] },
+  { id: 'progressive', name: 'Progressive', aliases: ['Progressive', 'Progressive Northern Insurance Company', 'Progressive Casualty Insurance Company'] },
+  { id: 'safeco', name: 'Safeco', aliases: ['Safeco', 'Safeco Insurance Company of America'] },
+  { id: 'berkley', name: 'Berkley', aliases: ['Berkley', 'Berkley National Insurance Company', 'Berkley Regional Insurance Company'] },
+  { id: 'nationwide', name: 'Nationwide', aliases: ['Nationwide Mutual Insurance Company', 'AMCO Insurance Company', 'Nationwide'] },
+  { id: 'markel', name: 'Markel', aliases: ['Markel', 'Evanston Insurance Company', 'Markel American Insurance Company'] },
+  { id: 'coalition', name: 'Coalition', aliases: ['Coalition', 'Coalition Insurance Company'] },
+];
+const ALIAS = new Map(); MARKETS.forEach(m => { m.aliases.forEach(a => ALIAS.set(norm(a), { market: m.id })); Object.entries(m.traps || {}).forEach(([a, t]) => ALIAS.set(norm(a), { market: m.id, trap: t })); });
+const MARKET = new Map(MARKETS.map(m => [m.id, m]));
+
+// Product tree. group decides carve-outs like "personal lines stay with the seller".
+const PRODUCTS = [
+  { code: 'CPKG', label: 'Commercial package', group: 'commercial', aliases: ['Comm Pkg', 'Commercial Package', 'CPP', 'Package'] },
+  { code: 'BOP', label: 'Businessowners', group: 'commercial', aliases: ['BOP', 'Businessowners', 'Business Owners'] },
+  { code: 'GL', label: 'General liability', group: 'commercial', aliases: ['GL', 'General Liability', 'CGL', 'Gen Liab'] },
+  { code: 'PROP', label: 'Commercial property', group: 'commercial', aliases: ['Prop', 'Property', 'Commercial Property', 'Comm Prop'] },
+  { code: 'CAUTO', label: 'Commercial auto', group: 'commercial', aliases: ['CA', 'Comm Auto', 'Commercial Auto', 'Bus Auto', 'Business Auto'] },
+  { code: 'WC', label: 'Workers compensation', group: 'commercial', aliases: ['WC', 'Workers Comp', 'Wkrs Comp', 'Workers Compensation', 'Work Comp'] },
+  { code: 'UMB', label: 'Umbrella and excess', group: 'commercial', aliases: ['Umb', 'Umbrella', 'Comm Umb', 'Excess', 'XS'] },
+  { code: 'CYBER', label: 'Cyber', group: 'commercial', aliases: ['Cyber', 'Cyber Liability'] },
+  { code: 'DO', label: 'Directors and officers', group: 'commercial', aliases: ['D&O', 'DO', 'Directors and Officers'] },
+  { code: 'EPLI', label: 'Employment practices', group: 'commercial', aliases: ['EPLI', 'EPL', 'Employment Practices'] },
+  { code: 'EO', label: 'Professional liability (E&O)', group: 'commercial', aliases: ['E&O', 'EO', 'Professional Liability', 'Errors and Omissions'] },
+  { code: 'IM', label: 'Inland marine', group: 'commercial', aliases: ['IM', 'Inland Marine', 'Contractors Equipment', 'Contractors Equip'] },
+  { code: 'BOND', label: 'Surety bonds', group: 'commercial', aliases: ['Bond', 'Bonds', 'Surety', 'Surety Bond'] },
+  { code: 'LIQ', label: 'Liquor liability', group: 'commercial', aliases: ['Liquor', 'Liquor Liability', 'Liquor Liab'] },
+  { code: 'HO', label: 'Homeowners', group: 'personal', aliases: ['HO', 'HO3', 'HO-3', 'Homeowners', 'Home'] },
+  { code: 'PAUTO', label: 'Personal auto', group: 'personal', aliases: ['PPA', 'Personal Auto', 'Pers Auto', 'Auto - Personal'] },
+  { code: 'PUMB', label: 'Personal umbrella', group: 'personal', aliases: ['Pers Umb', 'Personal Umbrella', 'PUP'] },
+  { code: 'FLOOD', label: 'Flood', group: 'personal', aliases: ['Flood', 'NFIP Flood'] },
+];
+const PALIAS = new Map(); PRODUCTS.forEach(p => [p.code, p.label].concat(p.aliases).forEach(a => PALIAS.set(norm(a), p.code)));
+const PRODUCT = new Map(PRODUCTS.map(p => [p.code, p]));
+
+// Standard production report fields, with header names seen in common AMS exports.
+const FIELDS = [
+  { id: 'client_id', label: 'Client id', required: true, type: 'text', names: ['cust no', 'customer no', 'customer number', 'client id', 'client code', 'acct no', 'account number', 'lookup code'] },
+  { id: 'client_name', label: 'Client name', required: true, type: 'text', names: ['insured name', 'insured', 'client name', 'customer name', 'named insured', 'account name'] },
+  { id: 'fein', label: 'FEIN', required: false, type: 'fein', names: ['fein', 'fein no', 'tax id', 'ein'] },
+  { id: 'policy_number', label: 'Policy number', required: true, type: 'text', names: ['pol no', 'policy no', 'policy number', 'policy #', 'policy'] },
+  { id: 'carrier', label: 'Writing company', required: true, type: 'text', names: ['writing co', 'writing company', 'carrier', 'company', 'insurer', 'issuing company'] },
+  { id: 'line', label: 'Line of business', required: true, type: 'text', names: ['lob', 'line', 'line of business', 'coverage', 'policy type'] },
+  { id: 'effective', label: 'Effective date', required: true, type: 'date', names: ['eff dt', 'eff date', 'effective date', 'effective', 'trans eff date'] },
+  { id: 'expiration', label: 'Expiration date', required: true, type: 'date', names: ['exp dt', 'exp date', 'expiration date', 'expiration'] },
+  { id: 'transaction', label: 'Transaction type', required: false, type: 'text', names: ['trans', 'trans type', 'transaction', 'transaction type', 'activity'] },
+  { id: 'premium', label: 'Written premium', required: true, type: 'money', names: ['written prem', 'written premium', 'premium', 'prem', 'billed premium'] },
+  { id: 'commission', label: 'Agency commission', required: false, type: 'money', names: ['agcy comm', 'agency commission', 'commission', 'comm amt', 'agency comm'] },
+  { id: 'producer', label: 'Producer code', required: false, type: 'text', names: ['prod cd', 'producer', 'producer code', 'prod code', 'exec code'] },
+];
+const FIELD = new Map(FIELDS.map(f => [f.id, f]));
+
+module.exports = { norm, sig, MARKETS, MARKET, ALIAS, PRODUCTS, PRODUCT, PALIAS, FIELDS, FIELD, STOP };
+
+;return module.exports})();
+const SAMPLE=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// Made-up demo: Harbor Point Partners (an acquisitive agency) is buying Calloway & Pratt Insurance. Every name, number
+// and policy here is invented. The production report is generated from a fixed seed, so it is the same on every run.
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261201), pick = a => a[Math.floor(R() * a.length)], between = (a, b) => a + R() * (b - a);
+const DAY = 864e5, AS_OF = '2026-12-01';
+const d2 = d => { const [y, m, dd] = d.split('-'); return m + '/' + dd + '/' + y; };
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
+const plusYear = (d, k) => (+d.slice(0, 4) + k) + d.slice(4).replace('-02-29', '-02-28');
+const money = n => n < 0 ? '(' + Math.abs(n).toFixed(2) + ')' : n.toFixed(2);
+
+const SPELL = {
+  travelers: ['TRAVELERS CAS & SUR CO OF AMER', 'Travelers Prop Cas Co of Amer', 'Travelers Indemnity Co of CT', 'TRAV CAS & SUR'],
+  hartford: ['HARTFORD UNDERWRITERS INS CO', 'Hartford Fire Ins Co', 'Twin City Fire Ins Co', 'Hartford Ins Co of the Midwest'],
+  cna: ['Natl Fire Ins Co of Hartford', 'CNA - Continental Cas Co'], chubb: ['Federal Ins Co (Chubb)', 'Great Northern Ins Co', 'Westchester Fire Ins Co'],
+  zurich: ['Zurich Amer Ins Co of IL'], liberty: ['Liberty Mut Fire Ins Co', 'Ohio Security Ins Co'], hanover: ['Mass Bay Ins Co', 'Hanover Ins Co'],
+  cincinnati: ['Cinn Ins Co', 'Cincinnati Cas'], phly: ['Phila Indemnity Ins Co'], employers: ['Employers Preferred'], coalition: ['Coalition Ins Solutions'],
+  safeco: ['Safeco Ins Co of America'], progressive: ['Progressive Northern Ins'], acuity: ['Acuity, A Mutual Ins Co'],
+};
+// product: [raw line spellings, premium range, commission range %, markets]
+const PROD = {
+  CPKG: [['Comm Pkg'], [6000, 42000], [12, 15], ['travelers', 'hartford', 'cincinnati', 'hanover', 'cna', 'chubb', 'acuity']],
+  BOP: [['BOP'], [1500, 7000], [14, 16], ['hartford', 'travelers', 'liberty', 'cincinnati', 'acuity']],
+  GL: [['GL', 'GL - Contractors pkg'], [3000, 26000], [12, 15], ['travelers', 'cna', 'liberty', 'zurich', 'cincinnati']],
+  PROP: [['Prop'], [4000, 38000], [12, 15], ['travelers', 'zurich', 'chubb', 'cincinnati']],
+  CAUTO: [['Comm Auto', 'CA'], [5000, 46000], [10, 13], ['travelers', 'zurich', 'liberty', 'cincinnati', 'progressive']],
+  WC: [['Wkrs Comp', 'WC'], [4000, 52000], [8.5, 12], ['employers', 'hartford', 'zurich', 'cincinnati']],
+  UMB: [['Umb', 'XS Liab'], [2000, 18000], [12, 15], ['travelers', 'chubb', 'cna']],
+  CYBER: [['Cyber'], [1200, 9000], [14, 16], ['coalition', 'chubb']],
+  DO: [['D&O'], [2500, 15000], [14, 16], ['chubb', 'phly']],
+  EPLI: [['EPLI'], [1800, 9000], [14, 16], ['chubb', 'phly', 'hartford']],
+  EO: [['Prof Liab'], [2500, 16000], [13, 15], ['phly', 'cna']],
+  IM: [['Contractors Equip', 'IM'], [1200, 8000], [13, 15], ['travelers', 'cincinnati', 'hanover']],
+  BOND: [['Bond'], [500, 4000], [20, 25], ['travelers', 'liberty']],
+  HO: [['HO3'], [1400, 5200], [12, 15], ['safeco', 'progressive', 'chubb', 'acuity']],
+  PAUTO: [['PPA'], [1300, 4800], [10, 12], ['progressive', 'safeco']],
+  PUMB: [['Pers Umb'], [300, 900], [12, 15], ['safeco', 'chubb']],
+  FLOOD: [['Flood'], [600, 2400], [12, 15], ['safeco']],
+};
+const COMMERCIAL_SETS = [['CPKG', 'CAUTO', 'WC', 'UMB'], ['BOP', 'CAUTO'], ['GL', 'PROP', 'CAUTO', 'WC'], ['BOP', 'WC', 'CYBER'], ['GL', 'IM', 'CAUTO', 'WC', 'UMB'], ['CPKG', 'WC'], ['DO', 'EPLI', 'CYBER'], ['EO', 'BOP', 'CYBER'], ['GL', 'BOND', 'IM'], ['CPKG', 'CAUTO', 'UMB', 'EPLI']];
+const A = ['Brightwater', 'Copper Ridge', 'Fairhaven', 'Granite Peak', 'Hollis', 'Juniper', 'Kestrel', 'Lakemont', 'Maple Hill', 'North Fork', 'Oakmere', 'Pinecrest', 'Quarry Lane', 'Redstone', 'Saltmarsh', 'Tidewater', 'Union Square', 'Valley Forge', 'Westbrook', 'Yarrow', 'Alder', 'Birchwood', 'Cedar Point', 'Driftwood', 'Elm Street', 'Foxglove', 'Glenview', 'Harbor', 'Ironwood', 'Kingsbridge'];
+const B = ['Dental', 'Builders', 'Logistics', 'Machine Works', 'Veterinary', 'Landscaping', 'Electric', 'Plumbing & Heating', 'Bakery', 'Brewing', 'Physical Therapy', 'Roofing', 'Auto Body', 'Architects', 'Software', 'Cleaning Services', 'Marine', 'Printing', 'Fitness', 'Dermatology'];
+const SUF = ['LLC', 'Inc', 'Co', 'Group LLC', 'Partners'];
+const LAST = ['Abbott', 'Bauer', 'Chen', 'Delgado', 'Ellison', 'Fitzgerald', 'Gupta', 'Hargrove', 'Ibarra', 'Jansen', 'Kowalski', 'Lindqvist', 'Moreau', 'Nakamura', 'Okafor', 'Pellegrini', 'Quinlan', 'Rasmussen', 'Sorensen', 'Thibodeaux', 'Underwood', 'Varga', 'Whitlock', 'Yilmaz', 'Zimmerman'];
+const PRODUCERS = ['DW', 'MK', 'RL', 'TS'];
+
+const rows = []; const clients = []; let cust = 1040, pol = 7100;
+const feinOf = () => String(10 + Math.floor(R() * 89)) + '-' + String(1000000 + Math.floor(R() * 8999999));
+const usedNames = new Set();
+for (let i = 0; i < 96; i++) { let n; do { n = pick(A) + ' ' + pick(B) + ' ' + pick(SUF); } while (usedNames.has(n)); usedNames.add(n); clients.push({ id: 'CP' + (cust++), name: n, fein: feinOf(), kind: 'commercial', producer: pick(PRODUCERS) }); }
+clients[3].restaurant = clients[17].restaurant = true; clients[3].name = 'Tidewater Oyster House LLC'; clients[17].name = 'Saltmarsh Kitchen & Bar Inc';
+for (let i = 0; i < 44; i++) clients.push({ id: 'CP' + (cust++), name: LAST[i % LAST.length] + ', ' + pick(['Ann', 'Ben', 'Carla', 'David', 'Elena', 'Frank', 'Grace', 'Hiro', 'Ines', 'Jamal']) + (i >= LAST.length ? ' & ' + pick(['Sam', 'Lee', 'Pat']) : ''), fein: '', kind: 'personal', producer: pick(['MK', 'TS']) });
+
+function addPolicy(c, product) {
+  const [lines, prem, comm, mkts] = PROD[product]; const market = pick(mkts); const carrier = pick(SPELL[market]); const lob = product === 'GL' && c.restaurant === 'liq' ? 'MISC - see notes' : pick(lines);
+  const number = (market.slice(0, 2).toUpperCase()) + '-' + (pol++) + '-' + String(Math.floor(R() * 90) + 10);
+  const eff = addDays(AS_OF, -Math.floor(R() * 365)); const premium = Math.round(between(prem[0], prem[1]) / 10) * 10; const rate = between(comm[0], comm[1]) / 100;
+  const renewed = eff >= '2026-06-02' || R() < 0.6;
+  const base = { c, carrier, lob, number };
+  if (eff >= '2026-06-02') { const jump = R() < 0.08 ? between(0.26, 0.45) : between(-0.04, 0.14); const p0 = Math.round(premium / (1 + jump) / 10) * 10; rows.push(Object.assign({}, base, { trans: R() < 0.7 ? 'REN' : 'NEW', eff: plusYear(eff, -1), prem: p0, comm: p0 * rate })); }
+  rows.push(Object.assign({}, base, { trans: renewed ? 'REN' : 'NEW', eff, prem: premium, comm: premium * rate }));
+  if (R() < 0.14) { const e = addDays(eff, 30 + Math.floor(R() * 200)); if (e <= AS_OF) { const p = Math.round(premium * between(-0.12, 0.22) / 10) * 10; rows.push(Object.assign({}, base, { trans: 'END', eff: e, prem: p, comm: p * rate })); } }
+  return { number, eff, premium, rate, base };
+}
+const policies = [];
+clients.forEach(c => {
+  if (c.kind === 'personal') { ['HO', 'PAUTO'].concat(R() < 0.35 ? ['PUMB'] : [], R() < 0.15 ? ['FLOOD'] : []).forEach(p => policies.push(addPolicy(c, p))); return; }
+  const set = pick(COMMERCIAL_SETS); set.forEach(p => policies.push(addPolicy(c, p)));
+  if (c.restaurant) { c.restaurant = 'liq'; policies.push(addPolicy(c, 'GL')); }
+});
+// four cancellations mid-term
+[5, 41, 88, 133].forEach(k => { const p = policies[k]; const e = addDays(p.eff, 120); if (e <= AS_OF) { const back = -Math.round(p.premium * 0.6 / 10) * 10; rows.push(Object.assign({}, p.base, { trans: 'CAN', eff: e, prem: back, comm: back * p.rate })); } });
+// the same client keyed twice under a second customer number, with a name variant
+[[8, ' L.L.C.'], [22, ', Inc.'], [51, ' (DBA)'], [70, '']].forEach(([k, suf]) => { const c = clients[k]; const twin = { id: 'CP' + (cust++), name: c.name.replace(/ (LLC|Inc|Co|Group LLC|Partners)$/, '') + (suf || ' ' + c.name.split(' ').pop().toUpperCase()), fein: c.fein, kind: c.kind, producer: c.producer }; clients.push(twin); policies.push(addPolicy(twin, 'UMB')); });
+// export glitch: seven rows repeated
+const recent = rows.filter(r => r.eff > '2025-12-01'); rows.push(...[12, 57, 101, 160, 203, 244, 290].map(k => recent[k]));
+
+const HEAD = ['Cust No', 'Insured Name', 'FEIN', 'Pol No', 'Writing Co', 'LOB', 'Eff Dt', 'Exp Dt', 'Trans', 'Written Prem', 'Agcy Comm', 'Prod Cd'];
+const q = v => /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+rows.sort((a, b) => a.eff < b.eff ? -1 : a.eff > b.eff ? 1 : a.number < b.number ? -1 : 1);
+const termExp = r => { if (r.trans === 'END' || r.trans === 'CAN') { const t = rows.filter(x => x.number === r.number && ['NEW', 'REN'].includes(x.trans) && x.eff <= r.eff).pop(); return plusYear(t ? t.eff : r.eff, 1); } return plusYear(r.eff, 1); };
+const REPORT = HEAD.join(',') + '\n' + rows.map(r => [r.c.id, r.c.name, r.c.fein, r.number, r.carrier, r.lob, d2(r.eff), d2(termExp(r)), r.trans, money(r.prem), money(Math.round(r.comm * 100) / 100), r.c.producer].map(v => q(String(v))).join(',')).join('\n') + '\n';
+
+// The acquirer's book: its own clients, eight policies the seller still lists, and five clients both agencies serve.
+const OWN = [['Meridian Freight Co', 'travelers'], ['Ashgrove Pediatrics PC', 'phly'], ['Clearwater Marine Supply', 'chubb'], ['Dunmore Steel Fabricators', 'zurich'], ['Everly Hotel Group', 'cna'], ['Fenwick Solar LLC', 'liberty'],
+  ['Gatehouse Property Mgmt', 'travelers'], ['Hawthorne Charter School', 'phly'], ['Ironbridge Construction', 'hartford'], ['Juno Biologics Inc', 'chubb'], ['Kittredge Farms', 'employers'], ['Larkspur Senior Living', 'markel'],
+  ['Mosswood Brewing Co', 'hartford'], ['Northgate Dental Group', 'coalition'], ['Orchard Point HOA', 'travelers'], ['Pemberton Law LLP', 'cna'], ['Riverside Auto Group', 'progressive'], ['Sable Analytics Inc', 'coalition']];
+const MK = { travelers: 'Travelers', hartford: 'The Hartford', chubb: 'Chubb', zurich: 'Zurich', liberty: 'Liberty Mutual', cna: 'CNA', phly: 'Philadelphia Insurance', employers: 'EMPLOYERS', markel: 'Markel', coalition: 'Coalition', progressive: 'Progressive', safeco: 'Safeco' };
+const book = OWN.map(([n, m], i) => [n, feinOf(), 'HP-' + (55000 + i * 37), MK[m], pick(['JB', 'AN', 'KO'])]);
+const sameCommercial = policies.filter(p => p.base.c.kind === 'commercial' && p.eff > '2025-12-01');
+[3, 9, 15, 26, 33, 47, 58, 71].forEach(k => { const p = sameCommercial[k]; const m = Object.keys(SPELL).find(x => SPELL[x].includes(p.base.carrier)); book.push([p.base.c.name, p.base.c.fein, p.number, MK[m] || p.base.carrier, 'JB']); });
+[30, 44, 62, 79, 90].forEach(k => { const c = clients[k]; book.push([c.name.toUpperCase(), c.fein, 'HP-' + (61000 + k), pick(['Travelers', 'The Hartford', 'Chubb']), 'AN']); });
+const BOOK = 'client_name,fein,policy_number,carrier,producer\n' + book.map(r => r.map(v => q(String(v))).join(',')).join('\n') + '\n';
+
+const NOTES = [
+  'Calloway & Pratt Insurance: acquisition closes Jan 15, 2027. Production report pulled 2026-12-01 from their AMS.',
+  'The deal model assumes $5.3M of commercial written premium over the trailing twelve months.',
+  'Personal lines stay with Calloway & Pratt and are not part of the deal.',
+  'Dana Whitfield (producer DW) retires at close. Her accounts move to Marcus Lee, so keep them in.',
+  'The MISC rows are liquor liability for their two restaurant clients.',
+  'We are appointed with Hanover through the Worcester office, nothing written there yet.',
+  'Their Cincinnati book is the worry: we have no Cincinnati appointment.',
+  'Watch renewals inside 90 days where we aren\'t appointed with the carrier.',
+  'Flag any commercial policy paying under 10% commission.',
+  'Tell me when a renewal comes in with premium up 25% or more.',
+  'Marcus wants duplicate clients merged before producers start calling.',
+  'Ask whether the Westchester Fire policies were placed through a wholesaler.',
+].join('\n') + '\n';
+
+// What a model reading of these notes returns, stored so the page shows the full result with no key.
+const READING = {
+  carriers: [{ raw: 'Zurich Amer Ins Co of IL', market: 'zurich' }, { raw: 'TRAV CAS & SUR', market: 'travelers' }, { raw: 'Acuity, A Mutual Ins Co', market: 'none' }, { raw: 'Westchester Fire Ins Co', market: 'none' }],
+  lines: [{ raw: 'GL - Contractors pkg', product: 'GL' }, { raw: 'XS Liab', product: 'UMB' }, { raw: 'Prof Liab', product: 'EO' }, { raw: 'MISC - see notes', product: 'LIQ', line: 5 }],
+  deal: { amount: 5300000, line: 2 },
+  carve_outs: [{ kind: 'group', value: 'personal', line: 3 }],
+  appointed: [{ market: 'hanover', line: 6 }],
+  watchdogs: [{ type: 'renewal_window', days: 90, new_markets_only: true, line: 8 }, { type: 'commission_floor', pct: 10, group: 'commercial', line: 9 }, { type: 'premium_jump', pct: 25, line: 10 }],
+  questions: [{ question: 'Were the Westchester Fire Ins Co policies placed through a wholesaler, and which one? We need that before we can map them to a market.', line: 12 },
+    { question: 'We have no Cincinnati appointment. Can your Cincinnati contact help us get one before the first renewals, or should we plan to remarket those accounts?', line: 7 },
+    { question: 'Acuity is not a market we work with today. Do you want us to seek an appointment, or should these accounts be remarketed at renewal?' }],
+  assumptions: [{ text: 'Duplicate clients are listed for merging, matched by FEIN. Nothing is merged until you approve it.', line: 11 }, { text: 'Dana Whitfield\'s accounts (producer DW) stay in the deal and move to Marcus Lee, so they are not carved out.', line: 4 }],
+  summary: 'The book is short of the deal model once personal lines, older terms, duplicate rows and policies you already hold come out, and Cincinnati and Acuity renewals need a plan before close.',
+};
+
+module.exports = { REPORT, BOOK, NOTES, READING, AS_OF };
+
+;return module.exports})();
+const DOMAIN=(function(){const module={exports:{}};const exports=module.exports;const require=function(p){return /catalog/.test(p)?CATALOG:SAMPLE};'use strict';
+// Acquired book intake: every number and check is code. The agent (lib/agent.js) only fills in what needs reading:
+// leftover carrier and line spellings (from candidates code offers), and what the deal notes say about the deal figure,
+// carve-outs, appointments and the first watchdogs. build() checks each item against the inputs and drops what fails.
+const C = require('./catalog'); const S = require('./sample');
+
+// ---------- parsing ----------
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false; const s = String(text || '').replace(/\r\n?/g, '\n');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+const DAY = 864e5;
+function parseDate(v) {
+  v = String(v || '').trim(); let m;
+  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return iso(+m[1], +m[2], +m[3]);
+  if ((m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/))) return iso(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[1], +m[2]);
+  return null;
+}
+const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function iso(y, mo, d) { if (!(y >= 1900 && y <= 2200) || mo < 1 || mo > 12 || d < 1) return null; const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0); if (d > (mo === 2 && leap ? 29 : MDAYS[mo - 1])) return null; return y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (d < 10 ? '0' : '') + d; }
+const toDay = d => Date.parse(d + 'T00:00:00Z') / DAY;
+const addDays = (d, n) => new Date((toDay(d) + n) * DAY).toISOString().slice(0, 10);
+const minusYear = d => { const [y, m, dd] = d.split('-').map(Number); return iso(y - 1, m, m === 2 && dd === 29 ? 28 : dd); };
+function parseMoney(v) {
+  let s = String(v == null ? '' : v).trim(); if (!s) return null; let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); } s = s.replace(/[$,\s]/g, ''); if (s.startsWith('-')) { neg = !neg; s = s.slice(1); }
+  if (!/^\d+(\.\d+)?$/.test(s)) return null; const n = +s; return neg ? -n : n;
+}
+const r2 = n => Math.round(n * 100) / 100;
+const fein = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 9 ? d.slice(0, 2) + '-' + d.slice(2) : ''; };
+const nameKey = v => C.norm(v).replace(/\b(LLC|L L C|INC|CORP|CORPORATION|CO|COMPANY|LTD|THE|AND)\b/g, '').replace(/\s+/g, ' ').trim();
+// Amounts written in a note line: $4.2M, $4,200,000, 4.2 million
+function amountsIn(text) {
+  const out = []; const re = /\$?\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(m\b|mm\b|million\b|k\b|thousand\b)?/gi; let m;
+  while ((m = re.exec(text))) { let n = +m[1].replace(/,/g, ''); const u = (m[2] || '').toLowerCase(); if (u === 'm' || u === 'mm' || u === 'million') n *= 1e6; else if (u === 'k' || u === 'thousand') n *= 1e3; if (m[0].includes('$') || u) out.push(n); }
+  return out;
+}
+const numbersIn = text => (String(text).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+
+// ---------- matching ----------
+const GENERIC = new Set(['MUTUAL', 'FIRE', 'CASUALTY', 'INDEMNITY', 'AMERICA', 'AMERICAN', 'NATIONAL', 'SURETY', 'PROPERTY', 'UNDERWRITERS', 'GENERAL', 'NORTH', 'STATE', 'PREFERRED', 'ASSURANCE', 'SPECIALTY',
+  'LIABILITY', 'LIAB', 'COMMERCIAL', 'COMM', 'PERSONAL', 'PERS', 'COVERAGE', 'POLICY', 'SEE', 'NOTES', 'MISC', 'ILLINOIS', 'MASSACHUSETTS', 'SOLUTIONS']);
+const jac = (a, b) => { let i = 0; a.forEach(x => b.has(x) && i++); const u = a.size + b.size - i; return u ? i / u : 0; };
+// A distinctive word both share, counting a 4+ letter abbreviation of a longer word (TRAV, PROF).
+function sharedWord(a, b) {
+  for (const x of a) { if (GENERIC.has(x) || x.length < 2) continue; for (const y of b) { if (GENERIC.has(y)) continue; if (x === y || (x.length >= 4 && y.startsWith(x)) || (y.length >= 4 && x.startsWith(y))) return x; } }
+  return '';
+}
+const CAND = new Map();
+function candidates(raw, kind) { const key = kind + '|' + raw; if (!CAND.has(key)) { if (CAND.size > 5000) CAND.clear(); CAND.set(key, candidates0(raw, kind)); } return CAND.get(key).map(c => Object.assign({}, c)); }
+function candidates0(raw, kind) {
+  const a = C.sig(raw); const list = kind === 'carrier' ? C.MARKETS.map(m => ({ id: m.id, name: m.name, names: m.aliases.concat(Object.keys(m.traps || {})) }))
+    : C.PRODUCTS.map(p => ({ id: p.code, name: p.label, names: [p.code, p.label].concat(p.aliases) }));
+  return list.map(x => { let best = 0, word = ''; x.names.forEach(n => { const b = C.sig(n); const s = jac(a, b); const w = sharedWord(a, b); if (s > best || (s === best && w && !word)) { best = s; word = w || word; } else if (!word && w) word = w; }); return { id: x.id, name: x.name, score: Math.round(best * 100) / 100, shared: word }; })
+    .filter(x => x.score > 0 || x.shared).sort((p, q) => q.score - p.score || (q.shared ? 1 : 0) - (p.shared ? 1 : 0)).slice(0, 4);
+}
+function exact(raw, kind) {
+  const n = C.norm(raw); if (kind === 'carrier') { const h = C.ALIAS.get(n); return h ? { id: h.market, trap: h.trap || '' } : null; }
+  const p = C.PALIAS.get(n); return p ? { id: p } : null;
+}
+// Rule used without a model: a clear winner that shares a distinctive word.
+function ruleMatch(c) { if (!c.length) return null; const [t, n] = c; return t.score >= 0.5 && t.shared && (!n || t.score - n.score >= 0.2) ? t : null; }
+
+// ---------- inputs ----------
+function prepare(body) {
+  body = body || {};
+  const reportText = body.report != null && String(body.report).trim() ? body.report : S.REPORT;
+  const bookText = body.book != null && String(body.book).trim() ? body.book : (body.report != null && String(body.report).trim() ? '' : S.BOOK);
+  const notesText = body.notes != null && String(body.notes).trim() ? body.notes : (body.report != null && String(body.report).trim() ? '' : S.NOTES);
+  const isSample = String(reportText).trim() === S.REPORT.trim() && String(bookText).trim() === S.BOOK.trim() && String(notesText).trim() === S.NOTES.trim();
+  const grid = parseCSV(reportText); if (grid.length < 2) return { error: 'The production report needs a header row and at least one policy row.' };
+  if (grid.length > 20001) return { error: 'The production report is over 20,000 rows. Send a sample of up to 20,000.' };
+  const headers = grid[0].map(h => String(h).trim()); const rows = grid.slice(1);
+  const bookGrid = parseCSV(bookText); const bh = (bookGrid[0] || []).map(h => C.norm(h).toLowerCase());
+  const bi = k => bh.findIndex(h => k.includes(h));
+  const bc = { name: bi(['client name', 'insured name', 'name', 'insured']), fein: bi(['fein', 'tax id', 'ein']), policy: bi(['policy number', 'pol no', 'policy no', 'policy']), carrier: bi(['carrier', 'writing company', 'market', 'company']) };
+  const book = bookGrid.slice(1).map(r => ({ name: bc.name >= 0 ? r[bc.name] : '', fein: bc.fein >= 0 ? fein(r[bc.fein]) : '', policy: bc.policy >= 0 ? String(r[bc.policy] || '').trim().toUpperCase() : '', carrier: bc.carrier >= 0 ? r[bc.carrier] : '' }));
+  const lines = String(notesText).split(/\r?\n/).map(t => t.trim()).filter(Boolean).slice(0, 80).map((text, i) => ({ line: i + 1, text: text.slice(0, 400) }));
+  const auto = autoColumns(headers);
+  const ctx = { headers, rows, book, lines, auto, isSample };
+  ctx.bookMarkets = new Set(book.map(b => marketOf(b.carrier)).filter(Boolean));
+  ctx.asOf = asOfDate(ctx);
+  return { ctx };
+}
+function marketOf(raw) { const e = exact(raw, 'carrier'); if (e) return e.id; const r = ruleMatch(candidates(raw, 'carrier')); return r ? r.id : null; }
+function autoColumns(headers) {
+  const used = new Set(), map = {};
+  C.FIELDS.forEach(f => { const i = headers.findIndex((h, k) => !used.has(k) && f.names.includes(h.toLowerCase().replace(/[._]/g, ' ').replace(/\s+/g, ' ').trim())); if (i >= 0) { used.add(i); map[f.id] = { index: i, from: 'catalog' }; } });
+  return map;
+}
+function asOfDate(ctx) {
+  for (const l of ctx.lines) { const k = l.text.search(/\b(pulled|run|as of|exported)\b/i); if (k < 0) continue; const m = l.text.slice(k).match(/(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2},? \d{4})/i); if (m) { const d = parseDate(m[1]) || longDate(m[1]); if (d) return { date: d, line: l.line }; } }
+  const e = ctx.auto.effective; let max = null; if (e) ctx.rows.forEach(r => { const d = parseDate(r[e.index]); if (d && (!max || d > max)) max = d; });
+  return { date: max || new Date().toISOString().slice(0, 10), line: null };
+}
+function longDate(s) { const M = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']; const m = s.match(/([a-z]+)\.? (\d{1,2}),? (\d{4})/i); if (!m) return null; const mo = M.indexOf(m[1].slice(0, 3).toLowerCase()); return mo < 0 ? null : iso(+m[3], mo + 1, +m[2]); }
+
+// Check a value type over the column's non-empty values.
+function typeShare(ctx, index, type) {
+  const vals = ctx.rows.map(r => String(r[index] || '').trim()).filter(Boolean).slice(0, 400); if (!vals.length) return 0;
+  const ok = vals.filter(v => type === 'date' ? !!parseDate(v) : type === 'money' ? parseMoney(v) !== null : type === 'fein' ? !!fein(v) : true).length; return ok / vals.length;
+}
+
+// ---------- the rules reading of the notes (no model) ----------
+function readRules(ctx) {
+  const plan = { carriers: [], lines: [], carve_outs: [], appointed: [], watchdogs: [], questions: [] };
+  ctx.lines.forEach(({ line, text }) => {
+    const t = text.toLowerCase();
+    if (!plan.deal && /(premium|book)/.test(t)) { const a = amountsIn(text).filter(n => n >= 1000); if (a.length) plan.deal = { amount: a[0], line }; }
+    if (/personal lines?/.test(t) && /(stay|carve|exclud|not part|retain|not included|keeps?)/.test(t)) plan.carve_outs.push({ kind: 'group', value: 'personal', line });
+    if (/appointed with/.test(t) && !/\b(no|not|without)\b|n't\b/.test(t)) C.MARKETS.forEach(m => { if (new RegExp('\\b' + m.name.replace(/^The /, '').replace(/[^A-Za-z ]/g, '') + '\\b', 'i').test(text)) plan.appointed.push({ market: m.id, line }); });
+    let m;
+    if (/renew/.test(t) && (m = t.match(/(\d+)\s*days/))) plan.watchdogs.push({ type: 'renewal_window', days: +m[1], new_markets_only: /new (market|carrier)|not appointed|aren.t appointed|no appointment/.test(t), line });
+    if (/commission/.test(t) && (m = t.match(/(\d+(?:\.\d+)?)\s*%/)) && /(below|under|less than|floor)/.test(t)) plan.watchdogs.push({ type: 'commission_floor', pct: +m[1], group: /personal/.test(t) ? 'personal' : /commercial/.test(t) ? 'commercial' : 'all', line });
+    if (/(jump|increase|went up|rise|\bup\b)/.test(t) && /premium/.test(t) && (m = t.match(/(\d+(?:\.\d+)?)\s*%/))) plan.watchdogs.push({ type: 'premium_jump', pct: +m[1], line });
+  });
+  return plan;
+}
+
+// ---------- validate the plan, then compute everything ----------
+const WATCH = { renewal_window: 'Renewal coming up', commission_floor: 'Commission below a floor', premium_jump: 'Premium jump at renewal' };
+function validate(ctx, plan) {
+  plan = plan || {}; const rej = []; const lineText = n => (ctx.lines.find(l => l.line === +n) || {}).text;
+  const cols = Object.assign({}, ctx.auto);
+  (Array.isArray(plan.columns) ? plan.columns : []).slice(0, 30).forEach(c => {
+    const f = C.FIELD.get(String(c.field || '')); const i = ctx.headers.indexOf(String(c.header || '').trim());
+    if (!f) return rej.push({ what: 'Column ' + c.header + ' as ' + c.field, why: 'Not a field of the standard report.' });
+    if (i < 0) return rej.push({ what: 'Column ' + c.header, why: 'No column with that header in the report.' });
+    if (cols[f.id] && cols[f.id].index === i) return;
+    if (cols[f.id]) return rej.push({ what: c.header + ' as ' + f.label, why: f.label + ' is already mapped to ' + ctx.headers[cols[f.id].index] + '.' });
+    if (typeShare(ctx, i, f.type) < 0.8) return rej.push({ what: c.header + ' as ' + f.label, why: 'Fewer than 80% of its values read as a ' + f.type + '.' });
+    cols[f.id] = { index: i, from: 'agent' };
+  });
+  const recs = records(ctx, cols); const raws = { carrier: new Set(recs.map(r => r.carrier_raw)), line: new Set(recs.map(r => r.line_raw)) };
+  const picks = { carrier: new Map(), line: new Map() };
+  [['carrier', plan.carriers], ['line', plan.lines]].forEach(([kind, list]) => (Array.isArray(list) ? list : []).slice(0, 200).forEach(x => {
+    const raw = String(x.raw || ''), to = String((kind === 'carrier' ? x.market : x.product) || '').trim(); const what = (kind === 'carrier' ? 'Carrier "' : 'Line "') + raw + '" as ' + to;
+    if (!raws[kind].has(raw)) return rej.push({ what, why: 'That spelling is not in the report.' });
+    if (exact(raw, kind)) return; // the standard model already knows it
+    if (kind === 'carrier' && to.toLowerCase() === 'none') return picks.carrier.set(raw, { id: null, from: 'agent' });
+    const target = kind === 'carrier' ? C.MARKET.get(to) : C.PRODUCT.get(to.toUpperCase());
+    if (!target) return rej.push({ what, why: kind === 'carrier' ? 'Not a market on the list.' : 'Not a product in the tree.' });
+    const id = kind === 'carrier' ? target.id : target.code; const c = candidates(raw, kind).find(k => k.id === id);
+    const cited = x.line != null ? lineText(x.line) : null; const tok = [...C.sig(raw)].filter(w => w.length > 2 && !['SEE', 'NOTES'].includes(w));
+    const byNote = kind === 'line' && cited && tok.some(w => cited.toUpperCase().includes(w)) && C.sig(cited).size && [target.label].concat(target.aliases).some(a => cited.toLowerCase().includes(a.toLowerCase()));
+    if (!(c && c.shared) && !byNote) return rej.push({ what, why: kind === 'line' ? 'Shares no distinctive word with that product, and no cited note line names both.' : 'Shares no distinctive word with that market, so the match cannot be checked. Confirm it and add the name to the market list.' });
+    picks[kind].set(raw, { id, from: byNote && !(c && c.shared) ? 'agent, note line ' + x.line : 'agent' });
+  }));
+  let deal = null;
+  if (plan.deal && plan.deal.amount != null) { const t = lineText(plan.deal.line); const a = +plan.deal.amount;
+    if (!t) rej.push({ what: 'Deal figure ' + money(a), why: 'Cites no note line.' }); else if (!amountsIn(t).some(n => Math.abs(n - a) <= Math.max(1, a * 0.005))) rej.push({ what: 'Deal figure ' + money(a), why: 'Note line ' + plan.deal.line + ' does not state that amount.' }); else deal = { amount: a, line: +plan.deal.line, text: t }; }
+  const producers = new Set(recs.map(r => r.producer).filter(Boolean)); const products = new Set();
+  const carve = []; (Array.isArray(plan.carve_outs) ? plan.carve_outs : []).slice(0, 20).forEach(x => {
+    const t = lineText(x.line), v = String(x.value || '').trim(), what = 'Carve-out ' + (x.kind || '') + ' ' + v;
+    if (!t) return rej.push({ what, why: 'Cites no note line.' });
+    if (/\b(keep|kept|include[sd]?|stays? in|remains? in)\b/i.test(t)) return rej.push({ what, why: 'Note line ' + x.line + ' says to keep it in the deal.' });
+    if (x.kind === 'group') { if (!['personal', 'commercial'].includes(v.toLowerCase())) return rej.push({ what, why: 'Group must be personal or commercial.' }); if (!t.toLowerCase().includes(v.toLowerCase())) return rej.push({ what, why: 'Note line ' + x.line + ' does not say ' + v + '.' }); carve.push({ kind: 'group', value: v.toLowerCase(), line: +x.line }); }
+    else if (x.kind === 'product') { const p = C.PRODUCT.get(v.toUpperCase()); if (!p) return rej.push({ what, why: 'Not a product in the tree.' }); if (![p.code, p.label].concat(p.aliases).some(a => new RegExp('\\b' + a.replace(/[^\w ]/g, '.') + '\\b', 'i').test(t))) return rej.push({ what, why: 'Note line ' + x.line + ' does not name that product.' }); carve.push({ kind: 'product', value: p.code, line: +x.line }); }
+    else if (x.kind === 'producer') { if (!producers.has(v.toUpperCase())) return rej.push({ what, why: 'No producer with that code in the report.' }); if (!new RegExp('\\b' + v + '\\b', 'i').test(t)) return rej.push({ what, why: 'Note line ' + x.line + ' does not name that producer code.' }); carve.push({ kind: 'producer', value: v.toUpperCase(), line: +x.line }); }
+    else rej.push({ what, why: 'Kind must be group, product or producer.' });
+  });
+  const appointed = []; (Array.isArray(plan.appointed) ? plan.appointed : []).slice(0, 20).forEach(x => {
+    const m = C.MARKET.get(String(x.market || '')), t = lineText(x.line), what = 'Appointment with ' + (m ? m.name : x.market);
+    if (!m) return rej.push({ what, why: 'Not a market on the list.' }); if (!t) return rej.push({ what, why: 'Cites no note line.' });
+    const words = new Set([m.name].concat(m.aliases).map(a => a.replace(/^The /i, '').split(' ')[0].toLowerCase()));
+    if (![...words].some(w => w.length > 2 && t.toLowerCase().includes(w))) return rej.push({ what, why: 'Note line ' + x.line + ' does not name that market.' });
+    if (!/appoint|contract/i.test(t)) return rej.push({ what, why: 'Note line ' + x.line + ' does not mention an appointment.' });
+    if (/\b(no|not|without)\b|n't\b/i.test(t)) return rej.push({ what, why: 'Note line ' + x.line + ' says there is no appointment.' });
+    if (!appointed.some(a => a.market === m.id)) appointed.push({ market: m.id, line: +x.line });
+  });
+  const watch = []; (Array.isArray(plan.watchdogs) ? plan.watchdogs : []).slice(0, 10).forEach(x => {
+    const t = lineText(x.line), what = 'Watchdog ' + (WATCH[x.type] || x.type); if (!WATCH[x.type]) return rej.push({ what, why: 'Unknown watchdog type.' }); if (!t) return rej.push({ what, why: 'Cites no note line.' });
+    const nums = numbersIn(t), need = x.type === 'renewal_window' ? +x.days : +x.pct;
+    if (!(need > 0) || !nums.includes(need)) return rej.push({ what, why: 'Note line ' + x.line + ' does not state ' + (x.type === 'renewal_window' ? x.days + ' days' : x.pct + '%') + '.' });
+    const w = { type: x.type, line: +x.line };
+    if (x.type === 'renewal_window') { w.days = need; w.new_markets_only = !!x.new_markets_only; }
+    else if (x.type === 'commission_floor') { w.pct = need; w.group = ['personal', 'commercial'].includes(x.group) ? x.group : 'all'; } else w.pct = need;
+    if (!watch.some(o => JSON.stringify(o) === JSON.stringify(w))) watch.push(w);
+  });
+  return { cols, recs, picks, deal, carve, appointed, watch, rejected: rej, products };
+}
+
+function records(ctx, cols) {
+  const g = (r, f) => cols[f] ? String(r[cols[f].index] == null ? '' : r[cols[f].index]).trim() : '';
+  return ctx.rows.map((r, i) => ({ row: i + 2, client_id: g(r, 'client_id'), client_name: g(r, 'client_name'), fein: fein(g(r, 'fein')), policy: g(r, 'policy_number').toUpperCase(),
+    carrier_raw: g(r, 'carrier'), line_raw: g(r, 'line'), effective: parseDate(g(r, 'effective')), expiration: parseDate(g(r, 'expiration')), transaction: txn(g(r, 'transaction')),
+    premium: parseMoney(g(r, 'premium')), commission: parseMoney(g(r, 'commission')), producer: g(r, 'producer').toUpperCase(), raw: r }));
+}
+function txn(v) { const s = v.toUpperCase(); return /^(NEW|NBS|NB)/.test(s) ? 'NEW' : /^(REN|RWL|RNL)/.test(s) ? 'REN' : /^(END|ENDT|CHG)/.test(s) ? 'END' : /^(CAN|CXL|CNL)/.test(s) ? 'CAN' : /^(REI|RIN)/.test(s) ? 'REI' : s || 'NEW'; }
+const money = n => (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+const pct = (a, b) => b ? Math.round((a / b - 1) * 1000) / 10 : null;
+
+function build(ctx, plan, source) {
+  const v = validate(ctx, plan); const asOf = ctx.asOf.date, start = minusYear(asOf);
+  // columns
+  const columns = C.FIELDS.map(f => ({ field: f.id, label: f.label, required: f.required, header: v.cols[f.id] ? ctx.headers[v.cols[f.id].index] : null, from: v.cols[f.id] ? v.cols[f.id].from : null }));
+  const missingCols = columns.filter(c => c.required && !c.header);
+  const unusedHeaders = ctx.headers.filter((h, i) => !Object.values(v.cols).some(c => c.index === i));
+  // carrier and line maps
+  const cmap = new Map(), lmap = new Map();
+  const resolve = (kind, raw) => { const e = exact(raw, kind); if (e) return { id: e.id, from: 'standard model', trap: e.trap || '' }; const p = v.picks[kind].get(raw); if (p) return { id: p.id, from: p.from }; const c = candidates(raw, kind); const r = ruleMatch(c); return r ? { id: r.id, from: 'rule (' + Math.round(r.score * 100) + '% match)' } : { id: null, from: 'not mapped', candidates: c }; };
+  v.recs.forEach(r => { if (!cmap.has(r.carrier_raw)) cmap.set(r.carrier_raw, resolve('carrier', r.carrier_raw)); if (!lmap.has(r.line_raw)) lmap.set(r.line_raw, resolve('line', r.line_raw)); });
+  const appointed = new Set(v.appointed.map(a => a.market));
+  const recs = v.recs.map(r => { const c = cmap.get(r.carrier_raw), l = lmap.get(r.line_raw); const p = l.id ? C.PRODUCT.get(l.id) : null; return Object.assign(r, { market: c.id, product: l.id, group: p ? p.group : null }); });
+  // bridge: naive sum -> in-scope trailing twelve months
+  const bookPol = new Set(ctx.book.map(b => b.policy).filter(Boolean)), bookFein = new Map(); ctx.book.forEach(b => b.fein && !bookFein.has(b.fein) && bookFein.set(b.fein, b.name));
+  const seen = new Set(); const bad = recs.filter(r => r.premium === null || !r.effective);
+  recs.forEach(r => {
+    if (r.premium === null || !r.effective) { r.scope = 'unreadable'; return; }
+    const key = [r.policy, r.transaction, r.effective, r.premium, r.carrier_raw].join('|'); if (seen.has(key)) { r.scope = 'duplicate row'; return; } seen.add(key);
+    if (!(r.effective > start && r.effective <= asOf)) { r.scope = 'outside 12 months'; return; }
+    const co = v.carve.find(c => (c.kind === 'group' && r.group === c.value) || (c.kind === 'product' && r.product === c.value) || (c.kind === 'producer' && r.producer === c.value));
+    if (co) { r.scope = 'carved out'; r.carve_line = co.line; return; }
+    if (bookPol.has(r.policy)) { r.scope = 'already in your AMS'; return; }
+    r.scope = 'in scope';
+  });
+  const sum = f => r2(recs.filter(f).reduce((a, r) => a + (r.premium || 0), 0)), cnt = f => recs.filter(f).length;
+  const naive = sum(r => r.premium !== null);
+  const steps = [['duplicate row', 'Exact duplicate rows in the export'], ['outside 12 months', 'Effective outside the 12 months to ' + asOf], ['carved out', 'Carved out of the deal by the notes'], ['already in your AMS', 'Policy numbers already in your AMS']];
+  const bridge = [{ label: 'Simple total of the premium column', amount: naive, rows: cnt(r => r.premium !== null) }].concat(steps.map(([k, label]) => ({ label, amount: -sum(r => r.scope === k), rows: cnt(r => r.scope === k) })));
+  const inScope = recs.filter(r => r.scope === 'in scope'); const t12 = sum(r => r.scope === 'in scope');
+  bridge.push({ label: 'In-scope written premium, last 12 months', amount: t12, rows: inScope.length, total: true });
+  const unmappedPrem = r2(inScope.filter(r => !r.market || !r.product).reduce((a, r) => a + r.premium, 0));
+  const deal = v.deal ? Object.assign({}, v.deal, { variance_pct: pct(t12, v.deal.amount), gap: r2(t12 - v.deal.amount), naive_vs_deal_pct: pct(naive, v.deal.amount) }) : null;
+  // tables
+  const prem = (list, f) => r2(list.filter(f).reduce((a, r) => a + r.premium, 0));
+  const carriers = [...cmap.entries()].map(([raw, m]) => ({ raw, market: m.id, market_name: m.id ? C.MARKET.get(m.id).name : null, from: m.from, trap: m.trap || '', candidates: m.id ? [] : (m.candidates || candidates(raw, 'carrier')).map(c => c.name),
+    rows: cnt(r => r.carrier_raw === raw), premium: prem(inScope, r => r.carrier_raw === raw), new_market: m.id ? !ctx.bookMarkets.has(m.id) && !appointed.has(m.id) : null }))
+    .sort((a, b) => (a.market ? 1 : 0) - (b.market ? 1 : 0) || b.premium - a.premium);
+  const lines = [...lmap.entries()].map(([raw, m]) => ({ raw, product: m.id, label: m.id ? C.PRODUCT.get(m.id).label : null, group: m.id ? C.PRODUCT.get(m.id).group : null, from: m.from, candidates: m.id ? [] : (m.candidates || candidates(raw, 'line')).map(c => c.name), rows: cnt(r => r.line_raw === raw), premium: prem(inScope, r => r.line_raw === raw) }))
+    .sort((a, b) => (a.product ? 1 : 0) - (b.product ? 1 : 0) || b.premium - a.premium);
+  const markets = {}; inScope.forEach(r => { const k = r.market || '?'; markets[k] = r2((markets[k] || 0) + r.premium); });
+  const rawPerMarket = {}; carriers.forEach(c => { if (c.market) rawPerMarket[c.market] = (rawPerMarket[c.market] || 0) + 1; });
+  // clients
+  const byFein = new Map(); recs.forEach(r => { if (!r.fein) return; const g = byFein.get(r.fein) || new Map(); g.set(r.client_id, r.client_name); byFein.set(r.fein, g); });
+  const duplicates = [...byFein.entries()].filter(([, g]) => g.size > 1).map(([f, g]) => ({ fein: f, ids: [...g.keys()], names: [...new Set(g.values())] }));
+  const ovBy = new Map(); recs.forEach(r => { if (r.scope === 'already in your AMS') { const l = ovBy.get(r.policy) || []; l.push(r); ovBy.set(r.policy, l); } });
+  const overlapPol = [...ovBy.keys()].map(p => { const rs = ovBy.get(p); return { policy: p, client: rs[0].client_name, premium: r2(rs.reduce((a, r) => a + r.premium, 0)) }; }).sort((a, b) => b.premium - a.premium);
+  const shared = [...new Set(recs.filter(r => r.fein && bookFein.has(r.fein) && !bookPol.has(r.policy)).map(r => r.fein))].map(f => ({ fein: f, name: (recs.find(r => r.fein === f) || {}).client_name, yours_as: bookFein.get(f) }));
+  // current terms: latest NEW/REN per policy, not cancelled after it, in scope (not carved, not already yours)
+  const terms = new Map(); recs.forEach(r => { if (!['NEW', 'REN'].includes(r.transaction) || !r.effective || r.scope === 'duplicate row' || r.scope === 'unreadable') return; const t = terms.get(r.policy); if (!t || r.effective > t.effective) terms.set(r.policy, r); });
+  const canAt = new Map(); recs.forEach(r => { if (r.transaction === 'CAN' && r.effective && (!canAt.has(r.policy) || r.effective > canAt.get(r.policy))) canAt.set(r.policy, r.effective); });
+  const termsBy = new Map(); recs.forEach(r => { if (['NEW', 'REN'].includes(r.transaction) && r.effective && r.scope !== 'duplicate row' && r.scope !== 'unreadable') { const l = termsBy.get(r.policy) || []; l.push(r); termsBy.set(r.policy, l); } });
+  const current = [...terms.values()].filter(r => !['carved out', 'already in your AMS'].includes(r.scope) && !(canAt.get(r.policy) >= r.effective) && r.expiration && r.expiration > asOf);
+  const isNew = r => !r.market || (!ctx.bookMarkets.has(r.market) && !appointed.has(r.market));
+  const horizon = 120;
+  const renewals = current.filter(r => toDay(r.expiration) - toDay(asOf) <= horizon).map(r => ({ policy: r.policy, client: r.client_name, carrier: r.market ? C.MARKET.get(r.market).name : r.carrier_raw + ' (not mapped)', expires: r.expiration, days: toDay(r.expiration) - toDay(asOf), premium: r.premium, new_market: isNew(r) }))
+    .sort((a, b) => (b.new_market ? 1 : 0) - (a.new_market ? 1 : 0) || a.days - b.days);
+  // watchdogs: run each on the data now
+  const prior = r => (termsBy.get(r.policy) || []).filter(p => p.effective < r.effective).sort((a, b) => a.effective < b.effective ? 1 : -1)[0];
+  const watchdogs = v.watch.map(w => {
+    let hits = [];
+    if (w.type === 'renewal_window') hits = current.filter(r => toDay(r.expiration) - toDay(asOf) <= w.days && (!w.new_markets_only || isNew(r))).map(r => ({ policy: r.policy, client: r.client_name, detail: 'expires ' + r.expiration + (isNew(r) ? ', market new to you' : ''), premium: r.premium }));
+    if (w.type === 'commission_floor') hits = current.filter(r => (w.group === 'all' || r.group === w.group) && r.premium > 0 && r.commission !== null && r.commission / r.premium * 100 < w.pct).map(r => ({ policy: r.policy, client: r.client_name, detail: (Math.round(r.commission / r.premium * 1000) / 10) + '% commission', premium: r.premium }));
+    if (w.type === 'premium_jump') hits = current.filter(r => r.transaction === 'REN').map(r => ({ r, p: prior(r) })).filter(x => x.p && x.p.premium > 0 && (x.r.premium / x.p.premium - 1) * 100 >= w.pct).map(({ r, p }) => ({ policy: r.policy, client: r.client_name, detail: money(p.premium) + ' to ' + money(r.premium) + ' (+' + Math.round((r.premium / p.premium - 1) * 100) + '%)', premium: r.premium }));
+    hits.sort((a, b) => b.premium - a.premium);
+    const label = w.type === 'renewal_window' ? 'Renewals within ' + w.days + ' days' + (w.new_markets_only ? ' with a market new to you' : '') : w.type === 'commission_floor' ? (w.group === 'all' ? 'Policies' : w.group[0].toUpperCase() + w.group.slice(1) + ' policies') + ' paying under ' + w.pct + '% commission' : 'Renewals with premium up ' + w.pct + '% or more';
+    return Object.assign({}, w, { label, fires: hits.length, premium: r2(hits.reduce((a, h) => a + h.premium, 0)), hits: hits.slice(0, 8) });
+  });
+  // gate
+  const blockers = [];
+  missingCols.forEach(c => blockers.push({ type: 'column', text: 'No column for ' + c.label + '.', fix: 'Map one of the unused headers, or ask the seller for an export with it.' }));
+  const unC = carriers.filter(c => !c.market && c.rows), unL = lines.filter(l => !l.product && l.rows);
+  if (unC.length) blockers.push({ type: 'carrier', text: unC.length + ' writing ' + (unC.length === 1 ? 'company is' : 'companies are') + ' not on your market list (' + money(prem(inScope, r => !r.market)) + ' in scope).', fix: 'Confirm the carrier group, then add the name to the market list.' });
+  if (unL.length) blockers.push({ type: 'line', text: unL.length + ' line ' + (unL.length === 1 ? 'value is' : 'values are') + ' not in the product tree (' + money(prem(inScope, r => !r.product)) + ' in scope).', fix: 'Map each one to a product, or ask the seller what it is.' });
+  if (deal && Math.abs(deal.variance_pct) > 5) blockers.push({ type: 'premium', text: 'In-scope premium is ' + Math.abs(deal.variance_pct) + '% ' + (deal.variance_pct < 0 ? 'below' : 'above') + ' the ' + money(deal.amount) + ' in the deal notes.', fix: 'Ask the seller which policies make up the difference before the book loads.' });
+  if (bad.length) blockers.push({ type: 'rows', text: bad.length + ' rows have no readable premium or effective date.', fix: 'Ask the seller to fix or resend those rows.' });
+  const call = blockers.length ? 'HOLD' : 'READY TO LOAD';
+  // questions
+  const qs = [];
+  unC.forEach(c => qs.push({ question: 'Which carrier group writes under "' + c.raw + '"? It is not on our market list' + (c.candidates.length ? ' (closest: ' + c.candidates.slice(0, 2).join(', ') + ')' : '') + '.', from: 'check' }));
+  unL.forEach(l => qs.push({ question: 'What coverage is the line "' + l.raw + '" (' + l.rows + ' rows)?', from: 'check' }));
+  if (deal && Math.abs(deal.variance_pct) > 5) qs.push({ question: 'The deal notes say ' + money(deal.amount) + ' of written premium over the last 12 months, and the report supports ' + money(t12) + ' in scope. Which policies make up the ' + money(Math.abs(deal.gap)) + ' difference?', line: deal.line, from: 'check' });
+  if (!deal) qs.push({ question: 'What written premium does the deal assume for this book over the last 12 months?', from: 'check' });
+  (Array.isArray(plan && plan.questions) ? plan.questions : []).slice(0, 8).forEach(q => { const t = String((q && q.question) || q || '').trim(); if (t && !qs.some(x => x.question === t)) qs.push({ question: t.slice(0, 300), line: q && q.line != null && ctx.lines.some(l => l.line === +q.line) ? +q.line : null, from: 'agent' }); });
+  const used = new Set([deal && deal.line, ctx.asOf.line].concat(v.carve.map(c => c.line), v.appointed.map(a => a.line), v.watch.map(w => w.line), (Array.isArray(plan && plan.assumptions) ? plan.assumptions : []).map(a => a && +a.line), [...v.picks.line.values()].map(p => +(String(p.from).match(/\d+$/) || [])[0]), qs.map(q => q.line)).filter(Boolean));
+  const unused = ctx.lines.filter(l => !used.has(l.line));
+  const counts = { rows: recs.length, policies: new Set(recs.map(r => r.policy)).size, clients: new Set(recs.map(r => r.client_id)).size, spellings: carriers.length, markets: Object.keys(markets).filter(k => k !== '?').length, unmapped_carriers: unC.length, unmapped_lines: unL.length, duplicates: duplicates.length, renewals_new_market: renewals.filter(r => r.new_market).length, questions: qs.length };
+  const short = deal ? (deal.variance_pct < 0 ? Math.abs(deal.variance_pct) + '% short of' : deal.variance_pct > 0 ? deal.variance_pct + '% above' : 'equal to') + ' the deal figure' : 'with no deal figure to check against';
+  const summary = call + ': ' + money(t12) + ' of in-scope written premium over the last 12 months, ' + short + '. The simple total of the premium column is ' + money(naive) + '. ' + counts.spellings + ' carrier spellings come down to ' + counts.markets + ' markets' + (unC.length ? ', with ' + unC.length + ' not on the list' : '') + '.';
+  const note = source === 'sample' ? 'No model is connected, so this shows a stored reading of the sample notes. Connect a Gemini or Groq key to run the agent on your own files.' : source === 'rules' ? 'No model is connected, so the notes were read with keyword rules and leftover spellings were matched by string similarity only.' : '';
+  return { source, note, summary, agent_summary: plan && typeof plan.summary === 'string' ? plan.summary.slice(0, 400) : '', as_of: asOf, as_of_line: ctx.asOf.line, window: { start, end: asOf },
+    gate: { call, blockers }, counts, columns, unused_headers: unusedHeaders, bridge, t12, naive, unmapped_premium: unmappedPrem, deal, carriers, lines, raw_per_market: rawPerMarket,
+    clients: { duplicates, overlap: overlapPol, shared }, renewals: renewals.slice(0, 40), renewal_totals: { horizon, count: renewals.length, new_market: renewals.filter(r => r.new_market).length, new_market_premium: r2(renewals.filter(r => r.new_market).reduce((a, r) => a + r.premium, 0)) },
+    watchdogs, carve_outs: v.carve.map(c => Object.assign({}, c, { text: (ctx.lines.find(l => l.line === c.line) || {}).text })), appointed: v.appointed.map(a => ({ market: C.MARKET.get(a.market).name, line: a.line })),
+    questions: qs, unused_lines: unused, rejected: v.rejected, assumptions: (Array.isArray(plan && plan.assumptions) ? plan.assumptions : []).slice(0, 6).map(a => String((a && a.text) || a).slice(0, 300)),
+    clean: recs.map(r => ({ row: r.row, client_id: r.client_id, client_name: r.client_name, fein: r.fein, policy: r.policy, market: r.market ? C.MARKET.get(r.market).name : '', writing_company: r.carrier_raw, product: r.product || '', group: r.group || '', effective: r.effective || '', expiration: r.expiration || '', transaction: r.transaction, premium: r.premium, commission: r.commission, producer: r.producer, scope: r.scope })) };
+}
+
+// Result without a model: the sample gets its stored reading, anything else the keyword rules.
+function base(ctx) { return ctx.isSample ? build(ctx, S.READING, 'sample') : build(ctx, readRules(ctx), 'rules'); }
+const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function cleanCSV(r) { const k = ['row', 'client_id', 'client_name', 'fein', 'policy', 'market', 'writing_company', 'product', 'group', 'effective', 'expiration', 'transaction', 'premium', 'commission', 'producer', 'scope']; return k.join(',') + '\n' + r.clean.map(x => k.map(c => q(x[c])).join(',')).join('\n') + '\n'; }
+function mappingCSV(r) { return 'kind,raw value,maps to,how,rows,in-scope premium\n' + r.carriers.map(c => ['carrier', c.raw, c.market_name || '', c.from, c.rows, c.premium].map(q).join(',')).concat(r.lines.map(l => ['line', l.raw, l.product ? l.product + ' ' + l.label : '', l.from, l.rows, l.premium].map(q).join(','))).join('\n') + '\n'; }
+
+module.exports = { parseCSV, parseDate, parseMoney, amountsIn, candidates, exact, ruleMatch, prepare, readRules, validate, build, base, cleanCSV, mappingCSV, money, records, WATCH };
+
+;return module.exports})();
+
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),M=D.money;
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null;
+const inputs=()=>({report:$('report').value,book:$('book').value,notes:$('notes').value});
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the notes'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const st=(t,k)=>'<span class="st '+(k||'')+'">'+esc(t)+'</span>';
+const sm=x=>'<span class="m">'+x+'</span>';
+function paint(r,mode){R=r;const c=r.counts,d=r.deal;
+ $('nums').innerHTML=[[M(r.t12),'in-scope premium, last 12 months',''],[d?(d.variance_pct>0?'+':'')+d.variance_pct+'%':'n/a','against the deal',d&&Math.abs(d.variance_pct)>5?'r':''],[c.spellings+' \u2192 '+c.markets,'carrier spellings to markets',c.unmapped_carriers?'r':''],[r.renewal_totals.new_market,'renewals, market new to you',r.renewal_totals.new_market?'r':'']].map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ $('gate').innerHTML='<span class="call '+(r.gate.call==='HOLD'?'':'go')+'">'+r.gate.call+'</span><p>'+esc(r.summary)+(r.gate.blockers.length?'<span class="fix" style="display:block;margin-top:6px">'+r.gate.blockers.map(b=>'<b>'+esc(b.type)+':</b> '+esc(b.text)+' '+sm(esc(b.fix))).join('<br>')+'</span>':'')+(r.agent_summary?' '+sm('Agent: '+esc(r.agent_summary)):'')+'</p>';
+ $('bridge').innerHTML='<thead><tr><th>Step</th><th class="n">Rows</th><th class="n">Premium</th></tr></thead><tbody>'+r.bridge.map(b=>'<tr class="'+(b.total?'tot':'')+'"><td>'+esc(b.label)+'</td><td class="n">'+b.rows+'</td><td class="n '+(b.amount<0?'neg':'')+'">'+M(b.amount)+'</td></tr>').join('')+(d?'<tr><td>Deal notes '+sm('line '+d.line)+'</td><td></td><td class="n">'+M(d.amount)+'</td></tr><tr class="tot"><td>Difference</td><td></td><td class="n">'+M(d.gap)+' ('+(d.variance_pct>0?'+':'')+d.variance_pct+'%)</td></tr>':'')+'</tbody>';
+ $('hook').innerHTML=d?'The simple total is '+M(r.naive)+', '+(d.naive_vs_deal_pct>0?d.naive_vs_deal_pct+'% above':Math.abs(d.naive_vs_deal_pct)+'% below')+' the deal. Checked, the book is <b>'+(d.variance_pct<0?Math.abs(d.variance_pct)+'% short':d.variance_pct+'% over')+'</b>.'+(r.unmapped_premium?' '+M(r.unmapped_premium)+' of it is on a carrier or line not mapped yet.':''):'No deal figure in the notes to check against.';
+ $('car').innerHTML='<thead><tr><th>Writing company</th><th>Market</th><th>How</th><th class="n">In scope</th></tr></thead><tbody>'+r.carriers.map(x=>'<tr><td>'+esc(x.raw)+sm(x.rows+' rows')+(x.trap?'<span class="trap">'+esc(x.trap)+'</span>':'')+'</td><td>'+(x.market?esc(x.market_name)+(x.new_market&&x.premium?' '+st('new to you','w'):''):st('not mapped','b')+(x.candidates.length?'<span class="fix">closest: '+esc(x.candidates.slice(0,2).join(', '))+'</span>':''))+'</td><td class="why">'+esc(x.from)+'</td><td class="n">'+M(x.premium)+'</td></tr>').join('')+'</tbody>';
+ const rt=r.renewal_totals;$('rens').textContent='Policies coming over that expire within '+rt.horizon+' days of '+r.as_of+': '+rt.count+', of which '+rt.new_market+' ('+M(rt.new_market_premium)+') sit with a market you have no policies or appointment with.';
+ $('ren').innerHTML='<thead><tr><th>Client and policy</th><th>Carrier</th><th class="n">Expires</th><th class="n">Premium</th></tr></thead><tbody>'+r.renewals.slice(0,14).map(x=>'<tr><td>'+esc(x.client)+sm(esc(x.policy))+'</td><td>'+esc(x.carrier)+(x.new_market?' '+st('new','w'):'')+'</td><td class="n">'+x.expires+sm(x.days+'d')+'</td><td class="n">'+M(x.premium)+'</td></tr>').join('')+'</tbody>';
+ $('wds').innerHTML=r.watchdogs.length?r.watchdogs.map(w=>'<div class="wd"><h3>'+esc(w.label)+' '+sm('line '+w.line)+'</h3><p class="s" style="margin:2px 0 0">Flags '+w.fires+' polic'+(w.fires===1?'y':'ies')+' today, '+M(w.premium)+' of premium.</p><ul>'+w.hits.slice(0,4).map(h=>'<li>'+esc(h.client)+': '+esc(h.detail)+'</li>').join('')+'</ul></div>').join(''):'<p class="s">No watchdogs read from the notes.</p>';
+ $('lin').innerHTML='<thead><tr><th>Line value</th><th>Product</th><th>How</th><th class="n">In scope</th></tr></thead><tbody>'+r.lines.map(x=>'<tr><td>'+esc(x.raw)+sm(x.rows+' rows')+'</td><td>'+(x.product?esc(x.label)+sm(esc(x.group)):st('not mapped','b'))+'</td><td class="why">'+esc(x.from)+'</td><td class="n">'+M(x.premium)+'</td></tr>').join('')+'</tbody>';
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+(q.line?sm('line '+q.line):'')+'</li>').join('')||'<li>No questions.</li>';
+ const cl=r.clients;$('cli').innerHTML=cl.duplicates.map(x=>'<li>Merge '+esc(x.names.join(' / '))+sm('FEIN '+x.fein+', '+esc(x.ids.join(' and ')))+'</li>').concat(cl.overlap.length?['<li>'+cl.overlap.length+' policies are already in your AMS ('+M(cl.overlap.reduce((a,x)=>a+x.premium,0))+'), so they are not new premium: '+esc(cl.overlap.slice(0,3).map(x=>x.client).join(', '))+(cl.overlap.length>3?' and more':'')+'</li>']:[]).concat(cl.shared.length?['<li>'+cl.shared.length+' clients are already yours on other policies. Agree who owns each relationship before producers call.</li>']:[]).join('')||'<li>No duplicates or overlaps.</li>';
+ $('nts').innerHTML=r.carve_outs.map(x=>'<li>Carved out: '+esc(x.kind)+' '+esc(x.value)+sm('line '+x.line)+'</li>').concat(r.appointed.map(a=>'<li>Appointed with '+esc(a.market)+', so its renewals are not flagged as new'+sm('line '+a.line)+'</li>'),r.assumptions.map(a=>'<li>Assumed: '+esc(a)+'</li>'),r.unused_lines.map(l=>'<li>Not used: '+esc(l.text)+sm('line '+l.line)+'</li>')).join('')||'<li>Nothing read from the notes.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+sm(esc(x.why))+'</li>').join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dlclean').onclick=()=>save('acquired-book-standard.csv',D.cleanCSV(R),'text/csv');$('dlmap').onclick=()=>save('carrier-and-line-mapping.csv',D.mappingCSV(R),'text/csv');
+$('cpq').onclick=e=>navigator.clipboard.writeText(R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy questions',1200)});
+$('reset').onclick=()=>{$('report').value=S.REPORT;$('book').value=S.BOOK;$('notes').value=S.NOTES;msg('');$('steps').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Run the intake';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('steps').innerHTML='<li>The agent is reading the report, your book and the notes</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('steps').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('steps').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('steps').innerHTML=''}finally{b.disabled=false}};
+$('report').value=S.REPORT;$('book').value=S.BOOK;$('notes').value=S.NOTES;paint(local());ping();
+</script></div></body></html>
